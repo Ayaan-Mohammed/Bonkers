@@ -27,6 +27,9 @@ import {
   Crosshair,
   ExternalLink,
   Navigation,
+  MapPin,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -111,6 +114,31 @@ const FitToParcel: React.FC<{ geom: Feature<Polygon>; trigger?: number }> = ({ g
 };
 
 // ---------------------------------------------------------------------------
+// Real-time Coordinate Tracker component
+// ---------------------------------------------------------------------------
+
+const CoordinatesTracker: React.FC<{
+  onMouseMove: (latlng: { lat: number; lng: number } | null) => void;
+}> = ({ onMouseMove }) => {
+  const map = useMap();
+  useEffect(() => {
+    const handleMove = (e: L.LeafletMouseEvent) => {
+      onMouseMove({ lat: e.latlng.lat, lng: e.latlng.lng });
+    };
+    const handleOut = () => {
+      onMouseMove(null);
+    };
+    map.on('mousemove', handleMove);
+    map.on('mouseout', handleOut);
+    return () => {
+      map.off('mousemove', handleMove);
+      map.off('mouseout', handleOut);
+    };
+  }, [map, onMouseMove]);
+  return null;
+};
+
+// ---------------------------------------------------------------------------
 // MapView component
 // ---------------------------------------------------------------------------
 
@@ -137,6 +165,14 @@ export const MapView: React.FC<MapViewProps> = ({
   const [showZones, setShowZones] = useState(false);
   const [showUtility, setShowUtility] = useState(false);
   const [recenterCount, setRecenterCount] = useState(0);
+  const [cursorCoords, setCursorCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [copiedCoords, setCopiedCoords] = useState(false);
+
+  const handleCopyCoords = () => {
+    navigator.clipboard.writeText(`${center[0].toFixed(6)}, ${center[1].toFixed(6)}`);
+    setCopiedCoords(true);
+    setTimeout(() => setCopiedCoords(false), 2000);
+  };
 
   // Automatically transforms rigid square boxes into realistic organic cadastral land shapes
   // that follow natural field bunds and stay clear of road margins
@@ -265,19 +301,36 @@ export const MapView: React.FC<MapViewProps> = ({
         </a>
       </div>
 
-      {/* Area Variance Callout Badge (overlaid bottom-left) */}
-      {hasVariance && (
-        <div className="absolute bottom-3 left-3 z-[1000]">
-          <div className="px-3 py-2 rounded-lg bg-amber-900/90 border border-amber-600/60 text-xs font-mono text-amber-200 shadow-lg backdrop-blur-md">
+      {/* Bottom Status Overlay (Area Variance + Live Coordinate HUD) */}
+      <div className="absolute bottom-3 left-3 z-[1000] flex flex-col gap-1.5 max-w-[calc(100%-120px)] sm:max-w-md pointer-events-none">
+        {hasVariance && (
+          <div className="pointer-events-auto px-3 py-1.5 rounded-lg bg-amber-900/90 border border-amber-600/60 text-xs font-mono text-amber-200 shadow-lg backdrop-blur-md">
             ⚠ Area Variance: <strong>{variancePct.toFixed(1)}%</strong> (
             {parcel.area_recorded_sqm?.toLocaleString()} m² recorded vs{' '}
             {parcel.area_gis_sqm?.toLocaleString()} m² GIS)
           </div>
+        )}
+
+        <div className="pointer-events-auto flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#1a1610]/95 border border-nlip-border text-[11px] font-mono text-nlip-text shadow-xl backdrop-blur-md">
+          <span
+            className={`w-2 h-2 rounded-full shrink-0 ${
+              cursorCoords ? 'bg-sky-400 animate-pulse' : 'bg-nlip-amber'
+            }`}
+          />
+          <span className="text-nlip-text-faint text-[10px] uppercase font-bold tracking-wider shrink-0">
+            {cursorCoords ? 'Cursor' : 'Centroid'}:
+          </span>
+          <span className="text-sky-300 font-semibold tracking-tight">
+            {(cursorCoords?.lat ?? center[0]).toFixed(6)}° N,{' '}
+            {(cursorCoords?.lng ?? center[1]).toFixed(6)}° E
+          </span>
+          <span className="text-nlip-border">|</span>
+          <span className="text-nlip-text-faint text-[10px] hidden sm:inline">EPSG:4326 (WGS84)</span>
         </div>
-      )}
+      </div>
 
       {/* Parcel Info Badge (overlaid top-left, offset to clear Leaflet zoom controls) */}
-      <div className="absolute top-3 left-14 sm:left-16 z-[1000] max-w-[calc(100%-180px)] sm:max-w-[280px]">
+      <div className="absolute top-3 left-14 sm:left-16 z-[1000] max-w-[calc(100%-180px)] sm:max-w-[290px]">
         <div className="px-3.5 py-2.5 rounded-lg bg-[#1a1610]/95 border border-nlip-border text-xs sm:text-sm font-mono text-nlip-text shadow-xl backdrop-blur-md">
           <div className="flex items-center justify-between gap-2.5">
             <span className="text-nlip-amber font-bold text-sm tracking-tight">{parcel.ulpin}</span>
@@ -297,6 +350,34 @@ export const MapView: React.FC<MapViewProps> = ({
           <div className="text-nlip-text-faint text-xs mt-0.5 capitalize">
             {parcel.land_use_type} · {parcel.source.replace('_', ' ')}
           </div>
+
+          {/* Location Coordinates with Copy Action */}
+          <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-nlip-border/60">
+            <div className="flex items-center gap-1 text-[11px] text-sky-400 font-mono">
+              <MapPin className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span>
+                {center[0].toFixed(6)}°N, {center[1].toFixed(6)}°E
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyCoords}
+              className="text-[10px] text-nlip-text-faint hover:text-nlip-amber bg-white/5 hover:bg-white/10 px-1.5 py-0.5 rounded border border-white/10 transition-colors flex items-center gap-1 shrink-0"
+              title="Copy GPS coordinates"
+            >
+              {copiedCoords ? (
+                <>
+                  <Check className="w-2.5 h-2.5 text-emerald-400" />
+                  <span className="text-emerald-400 font-medium">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-2.5 h-2.5" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -308,6 +389,9 @@ export const MapView: React.FC<MapViewProps> = ({
         attributionControl={true}
         style={{ background: '#17140f' }}
       >
+        {/* Real-time mouse movement coordinate tracker */}
+        <CoordinatesTracker onMouseMove={setCursorCoords} />
+
         {/* Basemap toggle via LayersControl */}
         <LayersControl position="bottomright">
           <LayersControl.BaseLayer checked name="Street Map">
@@ -362,6 +446,7 @@ export const MapView: React.FC<MapViewProps> = ({
               `<div style="font-family:monospace;font-size:11px;">
                 <strong style="color:#e7ae59;">◈ ${parcel.ulpin}</strong><br/>
                 ${parcel.village_name ?? ''}, ${parcel.district_name ?? ''}<br/>
+                <span style="color:#38bdf8;">📍 ${center[0].toFixed(6)}°N, ${center[1].toFixed(6)}°E</span><br/>
                 Area: ${parcel.area_recorded_sqm?.toLocaleString() ?? '—'} m²<br/>
                 GIS: ${parcel.area_gis_sqm?.toLocaleString() ?? '—'} m²
                 ${hasVariance ? `<br/><span style="color:#fbbf24">⚠ Variance: ${variancePct.toFixed(1)}%</span>` : ''}

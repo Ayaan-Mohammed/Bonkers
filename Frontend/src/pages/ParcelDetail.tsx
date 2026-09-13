@@ -50,6 +50,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Navigation,
 } from 'lucide-react';
 
 const tabs = [
@@ -359,6 +360,12 @@ export const ParcelDetailPage: React.FC = () => {
                   {parcel.village_name}, {parcel.district_name} [{parcel.state_code}]
                 </span>
               </span>
+              {centroid.lat !== 0 && (
+                <span className="hidden lg:flex items-center gap-1 text-xs font-mono text-sky-400/90 bg-sky-950/40 border border-sky-800/40 px-2 py-0.5 rounded">
+                  <Navigation className="w-3 h-3 text-sky-400 shrink-0" />
+                  <span>{centroid.lat.toFixed(5)}°N, {centroid.lng.toFixed(5)}°E</span>
+                </span>
+              )}
               {hasAreaVariance && (
                 <Badge variant="amber" size="sm" dot>
                   Area Variance: {variancePct.toFixed(1)}%
@@ -1134,6 +1141,12 @@ export const ParcelDetailPage: React.FC = () => {
                       }`}
                     >
                       {variancePct.toFixed(2)}% {hasAreaVariance ? '(EXCEEDS 2% THRESHOLD)' : '(NORMAL)'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-nlip-border/50">
+                    <span className="text-nlip-text-soft">Centroid Coordinates:</span>
+                    <span className="font-mono text-sky-400 font-medium">
+                      {centroid.lat.toFixed(6)}° N, {centroid.lng.toFixed(6)}° E
                     </span>
                   </div>
                   <div className="flex justify-between py-1.5">
