@@ -320,7 +320,7 @@ export const DisputeIntelligence: React.FC<DisputeIntelligenceProps> = ({
                 Audit Benchmark
               </span>
               <span className="font-bold text-nlip-text block">DoLR &amp; DILRMP</span>
-              <span className="text-[10px] text-nlip-text-soft block">SIH PS #26014 Spec</span>
+              <span className="text-[10px] text-nlip-text-soft block">National DPI Standard</span>
             </div>
 
             <div className="p-3 rounded-lg bg-nlip-surface-hi/50 border border-nlip-border text-xs space-y-1">

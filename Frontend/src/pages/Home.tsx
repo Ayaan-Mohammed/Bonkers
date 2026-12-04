@@ -84,7 +84,7 @@ export const HomePage: React.FC = () => {
         {/* Eyebrow Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-nlip-surface-hi border border-nlip-border text-xs font-mono text-nlip-amber mb-6 shadow-sm">
           <span className="w-2 h-2 rounded-full bg-nlip-amber animate-pulse" />
-          <span>National Land Intelligence Platform · SIH PS #26014</span>
+          <span>National Land Intelligence Platform</span>
         </div>
 
         {/* Main Headline */}

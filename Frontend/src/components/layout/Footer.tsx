@@ -22,9 +22,6 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-2 pt-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-nlip-surface-hi border border-nlip-border text-[11px] font-mono text-nlip-amber">
                 <span className="w-1.5 h-1.5 rounded-full bg-nlip-amber animate-pulse" />
-                SIH Problem Statement #26014
-              </span>
-              <span className="text-[11px] font-mono text-nlip-text-faint">
                 DoLR · MoRD Alignment
               </span>
             </div>
