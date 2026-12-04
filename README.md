@@ -258,6 +258,27 @@ Explore these pre-seeded parcels representing real-world legal and spatial scena
 
 ---
 
+## 👨‍💻 Author & Core Contributions
+
+### **Aman Sheikh** — Lead Full-Stack Architect & Primary Contributor
+- **GitHub**: [`@amansheikh-techie`](https://github.com/amansheikh-techie)
+- **Email**: `aman9030786@gmail.com`
+- **Repository Impact**: **55+ commits** (over **78%** of total repository history across `Sep 7–13, 2026`, `+37,731 / -11,136` lines) spanning Frontend, GIS, Backend APIs, Cryptography, Testing, and Documentation.
+
+#### Key Real Contributions
+- **Frontend Architecture & Design System (`Frontend/`)**: Built the React 18 + TypeScript + Vite + Tailwind CSS application from the initial HTML/CSS/JS prototype into a modular multi-page DPI portal (`Home.tsx`, `Search.tsx`, `ParcelDetail.tsx`, `ConsentPortal.tsx`, `OfficerDashboard.tsx`, `DeveloperSandbox.tsx`), design tokens (`tokens.css`), 3D cadastral background (`LandBackground.tsx`), role-switcher navigation (`Navbar.tsx`), and English/Hindi i18n (`src/i18n/`).
+- **Cadastral GIS & Geospatial Mapping**: Engineered `MapView.tsx` (Leaflet / React-Leaflet + GeoJSON) with vector/satellite basemap switching, cadastral zoom/bounds framing, live cursor coordinate HUD, coordinate badges, and road-free, non-overlapping multi-state parcel boundaries (`Frontend/mocks/data/seed.ts`).
+- **Certified Dossier & Tamper-Evident SHA-256 Ledger**: Implemented the printable Certified Land Dossier (`CertifiedDossier.tsx`) with dynamic QR verification URLs, `ChainOfTitle.tsx`, `CitizenActionModal.tsx`, and the interactive SHA-256 hash-chain audit viewer (`DataTrailLedger.tsx`, `hash_chain_service.py`, `api/v1/audit.py`).
+- **Explainable AI Dispute-Risk & Trust Score**: Built the multi-factor Trust Score visualization and explainable factor breakdown (`DisputeIntelligence.tsx`, `TrustScoreGauge.tsx`) backed by `risk_scoring_service.py`.
+- **FastAPI + SQLAlchemy + PostGIS Backend (`backend/`)**: Consolidated the production backend architecture, authored modular ORM models (`geo.py`, `rights.py`, `planning.py`, `intelligence.py`, `platform.py`), Pydantic schemas (`app/schemas/`), RBAC/JWT security (`core/security.py`, `api/deps.py`), REST routers (`auth.py`, `parcels.py`, `consents.py`, `audit.py`, `alerts.py`, `grievances.py`, `developer.py`), deterministic multi-scenario seeding (`scripts/seed_data.py`), SQLite path fallback (`core/config.py`), and `pytest` suite (`backend/tests/`).
+- **Offline Demo Resilience & Real-Time Grievance Sync**: Built the MSW mock layer (`Frontend/mocks/handlers.ts`), resilient API fallback (`src/lib/api.ts`), multi-tier search (`QuickSearch.tsx`, `HierarchicalSearch.tsx`), and real-time citizen complaint syncing to the Revenue Officer Dashboard.
+- **Architecture & API Documentation (`docs/`)**: Authored `PRD.md`, `SYSTEM_BREAKDOWN.md`, `standard-technical-document.md`, `openapi.json`, `api-spec.yaml`, and execution checklists (`PERSON1_FRONTEND_TASKS.md`, `PERSON2_BACKEND_TASKS.md`).
+
+### Collaborator
+- **Mohammed Ayaan** ([`@Ayaan-Mohammed`](https://github.com/Ayaan-Mohammed)) — Initial repository setup, early backend scaffold (`backend/app/database.py`, initial `models.py`, `routers/`), and minor UI copy updates (15 commits).
+
+---
+
 ## 📄 License & Attribution
 
 Developed for the **Smart India Hackathon (SIH 2024)** under Problem Statement **#26014** — *Integrated Land Record DPI Platform for Revenue Administration*.
